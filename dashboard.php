@@ -68,7 +68,7 @@ $user = Auth::user();
 
 
 </div>
-<div class="footer">Powered by QARMY</div>
+<div class="footer">Powered by Dinno</div>
   </div>
   <script src="assets/js/geo.js"></script>
   <script src="assets/js/app.js"></script>
