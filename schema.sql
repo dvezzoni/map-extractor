@@ -1,0 +1,48 @@
+-- Map Extractor - MySQL schema (todo dentro de public/)
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Usuario inicial (SHA-1 de 'admin123' para login inicial)
+INSERT INTO users (name, email, password_hash) VALUES
+('Admin', 'admin@example.com', 'f865b53623b121fd34ee5426c792e5c33af8c227');
+
+CREATE TABLE IF NOT EXISTS searches (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  keyword VARCHAR(255),
+  province VARCHAR(255),
+  country VARCHAR(255),
+  department VARCHAR(255),
+  free_text VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS places (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  place_id VARCHAR(128) NOT NULL UNIQUE,
+  name VARCHAR(255) NOT NULL,
+  address VARCHAR(500),
+  primary_type VARCHAR(100),
+  phone VARCHAR(100),
+  website VARCHAR(500),
+  opening_hours_json JSON NULL,
+  rating DECIMAL(3,2) NULL,
+  user_ratings_total INT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS search_results (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  search_id BIGINT NOT NULL,
+  place_id_ref BIGINT NOT NULL,
+  inserted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (search_id) REFERENCES searches(id) ON DELETE CASCADE,
+  FOREIGN KEY (place_id_ref) REFERENCES places(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
